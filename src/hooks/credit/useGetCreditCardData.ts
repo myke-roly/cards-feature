@@ -74,7 +74,7 @@ const SCENARIOS = {
 type ScenarioKey = keyof typeof SCENARIOS;
 
 // Cambiar este valor para testing: 'VIRTUAL_ONLY' | 'PHYSICAL_ONLY' | 'BOTH' | 'VIRTUAL_ENABLED_PHYSICAL_PENDING'
-const CURRENT_SCENARIO: ScenarioKey = 'PHYSICAL_ONLY';
+const CURRENT_SCENARIO: ScenarioKey = 'VIRTUAL_ENABLED_PHYSICAL_PENDING';
 
 interface UseGetCreditCardDataReturn {
   data: CreditCardState;

@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, Animated, TouchableOpacity, StatusBar, Platform, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { CardDisplay, CardSelectorModal } from '../components';
@@ -18,18 +18,48 @@ const CARD_TYPE_STATUS_COLORS: Record<CardType, string> = {
   [CardType.ADDITIONAL]: '#EA4335',
 };
 
+const HEADER_HEIGHT = 180;
+
 export const CardsScreen: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { activeType, setActiveType, cardData, loading, error, cardSummaries } = useCardSwitch();
   const activeSummary = cardSummaries.find(s => s.type === activeType);
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   const gradientColors = useMemo(() => {
     return CARD_TYPE_GRADIENTS[activeType] || CARD_TYPE_GRADIENTS[CardType.CREDIT];
   }, [activeType]);
 
-  const statusBarColor = useMemo(() => {
+  const cardColor = useMemo(() => {
     return CARD_TYPE_STATUS_COLORS[activeType] || CARD_TYPE_STATUS_COLORS[CardType.CREDIT];
   }, [activeType]);
+
+  // Interpolate header opacity (fades out as you scroll)
+  const headerOpacity = scrollY.interpolate({
+    inputRange: [0, HEADER_HEIGHT * 0.5],
+    outputRange: [1, 0],
+    extrapolate: 'clamp',
+  });
+
+  // Interpolate header translateY (slides up as you scroll)
+  const headerTranslateY = scrollY.interpolate({
+    inputRange: [0, HEADER_HEIGHT],
+    outputRange: [0, -HEADER_HEIGHT / 3],
+    extrapolate: 'clamp',
+  });
+
+  // Handle scroll to update status bar state
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    setIsScrolled(offsetY > HEADER_HEIGHT * 0.7);
+  }, []);
+
+  // Animated scroll handler
+  const onScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    { useNativeDriver: true, listener: handleScroll }
+  );
 
   const getActiveLabel = (): string => {
     if (!activeSummary) return 'Seleccionar tarjeta';
@@ -44,51 +74,68 @@ export const CardsScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={statusBarColor} />
+      <StatusBar
+        barStyle={isScrolled ? 'dark-content' : 'light-content'}
+        backgroundColor={isScrolled ? '#FFFFFF' : cardColor}
+        translucent={false}
+      />
 
-      {/* Top Navigation Bar & Header */}
-      <LinearGradient
-        colors={gradientColors}
-        style={styles.headerGradient}
+      <View style={[styles.headerBackground, isScrolled && styles.headerBackgroundWhite]} />
+
+      <Animated.View
+        style={[
+          styles.headerContainer,
+          {
+            opacity: headerOpacity,
+            transform: [{ translateY: headerTranslateY }],
+          },
+        ]}
       >
-        <SafeAreaView>
-          <View style={styles.topNav}>
-            <TouchableOpacity hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Ionicons name="chevron-back" size={24} color="#FFF" />
-            </TouchableOpacity>
+        <LinearGradient colors={gradientColors} style={styles.headerGradient}>
+          <SafeAreaView>
+            <View style={styles.topNav}>
+              <TouchableOpacity hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <Ionicons name="chevron-back" size={24} color="#FFF" />
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() => setModalVisible(true)}
-              style={styles.accountSelector}
-            >
-              <View style={[styles.selectorDot, { backgroundColor: activeSummary?.color || '#F97316' }]} />
-              <Text style={styles.selectorText}>{getActiveLabel()}</Text>
-              <Ionicons name="chevron-down" size={16} color="#FFF" />
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setModalVisible(true)}
+                style={styles.accountSelector}
+              >
+                <View style={[styles.selectorDot, { backgroundColor: activeSummary?.color || '#F97316' }]} />
+                <Text style={styles.selectorText}>{getActiveLabel()}</Text>
+                <Ionicons name="chevron-down" size={16} color="#FFF" />
+              </TouchableOpacity>
 
-            <TouchableOpacity hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Ionicons name="help-circle-outline" size={24} color="#FFF" />
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <Ionicons name="help-circle-outline" size={24} color="#FFF" />
+              </TouchableOpacity>
+            </View>
 
-          <View style={styles.cardInfoSection}>
-            <Text style={styles.cardNumberText}>
-              <Text style={styles.cardNumberHidden}>•••• •••• •••• </Text>
-              {activeSummary?.isEnabled ? activeSummary.lastFourDigits : '••••'}
-            </Text>
-            <TouchableOpacity style={styles.revealDataBtn}>
-              <Text style={styles.revealDataText}>Ver datos</Text>
-              <Ionicons name="eye-outline" size={16} color="#FFF" />
-            </TouchableOpacity>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+            <View style={styles.cardInfoSection}>
+              <Text style={styles.cardNumberText}>
+                <Text style={styles.cardNumberHidden}>•••• •••• •••• </Text>
+                {activeSummary?.isEnabled ? activeSummary.lastFourDigits : '••••'}
+              </Text>
+              <TouchableOpacity style={styles.revealDataBtn}>
+                <Text style={styles.revealDataText}>Ver datos</Text>
+                <Ionicons name="eye-outline" size={16} color="#FFF" />
+              </TouchableOpacity>
+            </View>
+          </SafeAreaView>
+        </LinearGradient>
+      </Animated.View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView
+        style={styles.content}
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
+        <View style={styles.spacer} />
         <CardDisplay activeType={activeType} cardData={cardData} loading={loading} error={error} />
-      </ScrollView>
+      </Animated.ScrollView>
 
-      {/* Card Selector Modal */}
       <CardSelectorModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
@@ -104,6 +151,24 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F7',
+  },
+  headerBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: Platform.OS === 'ios' ? 100 : StatusBar.currentHeight || 0,
+    backgroundColor: '#1A73E8',
+  },
+  headerBackgroundWhite: {
+    backgroundColor: '#FFFFFF',
+  },
+  headerContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 5,
   },
   headerGradient: {
     paddingTop: 16,
@@ -175,5 +240,9 @@ const styles = StyleSheet.create({
     marginTop: -32,
     zIndex: 10,
     paddingHorizontal: 16,
+    marginBottom: 16
+  },
+  spacer: {
+    height: HEADER_HEIGHT + 32,
   },
 });
