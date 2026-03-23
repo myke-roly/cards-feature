@@ -1,18 +1,19 @@
 import React from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { CardType } from '../constants/cardTypes';
-import { CardData } from '../types/cards.types';
+import { CardData, CreditCardState, DebitCardData, AdditionalCardCollection } from '../types/cards.types';
 import { CreditCard } from './CreditCard';
 import { DebitCard } from './DebitCard';
 import { AdditionalCard } from './AdditionalCard';
 
 interface CardDisplayProps {
-  cardData: CardData | null;
+  activeType: CardType;
+  cardData: CardData | CreditCardState | AdditionalCardCollection | null;
   loading: boolean;
   error: string | null;
 }
 
-export const CardDisplay: React.FC<CardDisplayProps> = ({ cardData, loading, error }) => {
+export const CardDisplay: React.FC<CardDisplayProps> = ({ activeType, cardData, loading, error }) => {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
@@ -38,13 +39,13 @@ export const CardDisplay: React.FC<CardDisplayProps> = ({ cardData, loading, err
     );
   }
 
-  switch (cardData.type) {
+  switch (activeType) {
     case CardType.CREDIT:
-      return <CreditCard data={cardData} />;
+      return <CreditCard data={cardData as CreditCardState} />;
     case CardType.DEBIT:
-      return <DebitCard data={cardData} />;
+      return <DebitCard data={cardData as DebitCardData} />;
     case CardType.ADDITIONAL:
-      return <AdditionalCard data={cardData} />;
+      return <AdditionalCard data={cardData as AdditionalCardCollection} />;
     default:
       return null;
   }

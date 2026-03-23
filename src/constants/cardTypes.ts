@@ -88,3 +88,19 @@ export const ADDITIONAL_CARD_STATUS_COLORS: Record<AdditionalCardStatus, string>
   [AdditionalCardStatus.PENDING]: '#F9AB00',
   [AdditionalCardStatus.CANCELLED]: '#EA4335',
 };
+
+export const MAX_ADDITIONAL_CARDS = 3;
+
+export const CREDIT_CARD_SCENARIOS = {
+  VIRTUAL_ONLY: 'virtual_only',
+  PHYSICAL_ONLY: 'physical_only',
+  BOTH: 'both',
+} as const;
+
+export const ADDITIONAL_CARD_SCENARIOS = {
+  EMPTY: 'empty',
+  SINGLE_ACTIVE: 'single_active',
+  ACTIVE_WITH_PENDING: 'active_with_pending',
+  MULTIPLE_ACTIVE: 'multiple_active',
+  FULL: 'full',
+} as const;

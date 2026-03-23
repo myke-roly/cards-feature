@@ -1,18 +1,19 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { CreditCardData, CreditCardStatus } from '../types/cards.types';
+import { CreditCardData, CreditCardState, CreditCardStatus } from '../types/cards.types';
 import { CardVariant, CREDIT_CARD_STATUS_LABELS, CARD_VARIANT_LABELS } from '../constants/cardTypes';
 
 interface CreditCardProps {
-  data: CreditCardData;
+  data: CreditCardState;
 }
 
 const formatCurrency = (amount: number): string => {
   return `$${amount.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`;
 };
 
-const CreditCardEnabled: React.FC<{ data: CreditCardData }> = ({ data }) => {
+const CreditCardItem: React.FC<{ data: CreditCardData }> = ({ data }) => {
   const usedPercentage = (data.usedBalance / data.creditLimit) * 100;
+  const isActive = data.status === CreditCardStatus.ENABLED;
 
   return (
     <View style={styles.card}>
@@ -20,127 +21,109 @@ const CreditCardEnabled: React.FC<{ data: CreditCardData }> = ({ data }) => {
         <View style={styles.headerLeft}>
           <Text style={styles.cardType}>Tarjeta de Crédito</Text>
           <View style={styles.badgeRow}>
-            <View style={[styles.statusBadge, { backgroundColor: '#34A853' }]}>
+            <View style={[
+              styles.statusBadge,
+              { backgroundColor: isActive ? '#34A853' : data.status === CreditCardStatus.ACCEPTED ? '#F9AB00' : '#EA4335' }
+            ]}>
               <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
             </View>
-            {data.variant === CardVariant.VIRTUAL && (
-              <View style={styles.variantBadge}>
-                <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
-              </View>
-            )}
+            <View style={styles.variantBadge}>
+              <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
+            </View>
           </View>
         </View>
-        <Text style={styles.cardNumber}>{data.cardNumber}</Text>
+        {data.status !== CreditCardStatus.ACCEPTED && (
+          <Text style={styles.cardNumber}>{data.cardNumber}</Text>
+        )}
       </View>
 
       <Text style={styles.holderName}>{data.holderName}</Text>
 
-      <View style={styles.balanceSection}>
-        <View style={styles.balanceRow}>
-          <Text style={styles.balanceLabel}>Disponible</Text>
-          <Text style={styles.balanceValue}>{formatCurrency(data.availableBalance)}</Text>
+      {isActive && (
+        <View style={styles.balanceSection}>
+          <View style={styles.balanceRow}>
+            <Text style={styles.balanceLabel}>Disponible</Text>
+            <Text style={styles.balanceValue}>{formatCurrency(data.availableBalance)}</Text>
+          </View>
+          <View style={styles.progressBar}>
+            <View style={[styles.progressFill, { width: `${usedPercentage}%` }]} />
+          </View>
+          <View style={styles.balanceRow}>
+            <Text style={styles.balanceLabel}>Usado {formatCurrency(data.usedBalance)}</Text>
+            <Text style={styles.balanceLabel}>Límite {formatCurrency(data.creditLimit)}</Text>
+          </View>
         </View>
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${usedPercentage}%` }]} />
-        </View>
-        <View style={styles.balanceRow}>
-          <Text style={styles.balanceLabel}>Usado {formatCurrency(data.usedBalance)}</Text>
-          <Text style={styles.balanceLabel}>Límite {formatCurrency(data.creditLimit)}</Text>
-        </View>
-      </View>
+      )}
 
-      <View style={styles.detailsSection}>
-        <View style={styles.detailRow}>
-          <Text style={styles.detailLabel}>Fecha de corte</Text>
-          <Text style={styles.detailValue}>{data.cutoffDate}</Text>
+      {data.status === CreditCardStatus.ACCEPTED && (
+        <View style={styles.benefitsSection}>
+          <Text style={styles.benefitsTitle}>Aprovecha nuestros beneficios</Text>
+          <View style={styles.benefitRow}>
+            <Text style={styles.benefitLabel}>Límite de crédito aprobado</Text>
+            <Text style={styles.benefitValue}>{formatCurrency(data.creditLimit)}</Text>
+          </View>
         </View>
-        <View style={styles.detailRow}>
-          <Text style={styles.detailLabel}>Pago mínimo</Text>
-          <Text style={styles.detailValue}>{formatCurrency(data.minimumPayment)}</Text>
+      )}
+
+      {isActive && (
+        <View style={styles.detailsSection}>
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Fecha de corte</Text>
+            <Text style={styles.detailValue}>{data.cutoffDate}</Text>
+          </View>
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Pago mínimo</Text>
+            <Text style={styles.detailValue}>{formatCurrency(data.minimumPayment)}</Text>
+          </View>
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Pago total</Text>
+            <Text style={[styles.detailValue, styles.totalPayment]}>
+              {formatCurrency(data.totalPayment)}
+            </Text>
+          </View>
         </View>
-        <View style={styles.detailRow}>
-          <Text style={styles.detailLabel}>Pago total</Text>
-          <Text style={[styles.detailValue, styles.totalPayment]}>
-            {formatCurrency(data.totalPayment)}
+      )}
+
+      {data.status === CreditCardStatus.CANCELLED && (
+        <View style={styles.cancelledMessage}>
+          <Text style={styles.cancelledIcon}>⚠️</Text>
+          <Text style={styles.cancelledText}>Esta tarjeta ha sido cancelada</Text>
+          <Text style={styles.cancelledSubtext}>
+            Ya no puedes realizar compras con esta tarjeta
           </Text>
         </View>
-      </View>
-    </View>
-  );
-};
+      )}
 
-const CreditCardAccepted: React.FC<{ data: CreditCardData }> = ({ data }) => {
-  return (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.cardType}>Tarjeta de Crédito</Text>
-          <View style={styles.badgeRow}>
-            <View style={[styles.statusBadge, { backgroundColor: '#F9AB00' }]}>
-              <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
-            </View>
-            {data.variant === CardVariant.VIRTUAL && (
-              <View style={styles.variantBadge}>
-                <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
-              </View>
-            )}
-          </View>
-        </View>
-      </View>
-
-      <Text style={styles.holderName}>{data.holderName}</Text>
-
-      <View style={styles.benefitsSection}>
-        <Text style={styles.benefitsTitle}>Aprovecha nuestros beneficios</Text>
-        <View style={styles.benefitRow}>
-          <Text style={styles.benefitLabel}>Límite de crédito aprobado</Text>
-          <Text style={styles.benefitValue}>{formatCurrency(data.creditLimit)}</Text>
-        </View>
-      </View>
-
-      <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
-        <Text style={styles.primaryButtonText}>Habilitar tarjeta</Text>
-      </TouchableOpacity>
-    </View>
-  );
-};
-
-const CreditCardCancelled: React.FC<{ data: CreditCardData }> = ({ data }) => {
-  return (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.cardType}>Tarjeta de Crédito</Text>
-          <View style={styles.badgeRow}>
-            <View style={[styles.statusBadge, { backgroundColor: '#EA4335' }]}>
-              <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
-            </View>
-            {data.variant === CardVariant.VIRTUAL && (
-              <View style={styles.variantBadge}>
-                <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
-              </View>
-            )}
-          </View>
-        </View>
-        <Text style={styles.cardNumber}>{data.cardNumber}</Text>
-      </View>
-
-      <Text style={styles.holderName}>{data.holderName}</Text>
-
-      <View style={styles.cancelledMessage}>
-        <Text style={styles.cancelledIcon}>⚠️</Text>
-        <Text style={styles.cancelledText}>Esta tarjeta ha sido cancelada</Text>
-        <Text style={styles.cancelledSubtext}>
-          Ya no puedes realizar compras con esta tarjeta
-        </Text>
-      </View>
-
-      <View style={styles.buttonGroup}>
+      {data.status === CreditCardStatus.ACCEPTED && (
         <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
-          <Text style={styles.primaryButtonText}>Pagar tarjeta</Text>
+          <Text style={styles.primaryButtonText}>Habilitar tarjeta</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.8}>
-          <Text style={styles.secondaryButtonText}>Ver resúmenes</Text>
+      )}
+
+      {data.status === CreditCardStatus.CANCELLED && (
+        <View style={styles.buttonGroup}>
+          <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
+            <Text style={styles.primaryButtonText}>Pagar tarjeta</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.8}>
+            <Text style={styles.secondaryButtonText}>Ver resúmenes</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+};
+
+const RequestPhysicalCard: React.FC = () => {
+  return (
+    <View style={styles.card}>
+      <View style={styles.requestSection}>
+        <Text style={styles.requestTitle}>¿Quieres una tarjeta física?</Text>
+        <Text style={styles.requestSubtitle}>
+          Solicita tu tarjeta física y úsala en establecimientos físicos
+        </Text>
+        <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
+          <Text style={styles.primaryButtonText}>Solicitar tarjeta física</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -148,16 +131,32 @@ const CreditCardCancelled: React.FC<{ data: CreditCardData }> = ({ data }) => {
 };
 
 export const CreditCard: React.FC<CreditCardProps> = ({ data }) => {
-  switch (data.status) {
-    case CreditCardStatus.ENABLED:
-      return <CreditCardEnabled data={data} />;
-    case CreditCardStatus.ACCEPTED:
-      return <CreditCardAccepted data={data} />;
-    case CreditCardStatus.CANCELLED:
-      return <CreditCardCancelled data={data} />;
-    default:
-      return <CreditCardEnabled data={data} />;
+  const hasVirtual = !!data.virtualCard;
+  const hasPhysical = !!data.physicalCard;
+
+  // Si tiene física, mostrar la física (prioridad)
+  if (hasPhysical) {
+    return <CreditCardItem data={data.physicalCard!} />;
   }
+
+  // Si solo tiene virtual, mostrar virtual + opción de solicitar física
+  if (hasVirtual) {
+    return (
+      <View>
+        <CreditCardItem data={data.virtualCard!} />
+        {data.virtualCard!.status === CreditCardStatus.ENABLED && <RequestPhysicalCard />}
+      </View>
+    );
+  }
+
+  // No tiene ninguna tarjeta
+  return (
+    <View style={styles.card}>
+      <View style={styles.emptySection}>
+        <Text style={styles.emptyText}>No tienes tarjetas de crédito</Text>
+      </View>
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
@@ -357,5 +356,29 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: '#1A1A1A',
+  },
+  requestSection: {
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  requestTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginBottom: 8,
+  },
+  requestSubtitle: {
+    fontSize: 13,
+    color: '#888888',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  emptySection: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#888888',
   },
 });

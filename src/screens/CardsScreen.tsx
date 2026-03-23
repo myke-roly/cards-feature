@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
 import { CardSwitch, CardDisplay } from '../components';
 import { useCardSwitch } from '../hooks/useCardSwitch';
 
@@ -19,9 +19,9 @@ export const CardsScreen: React.FC = () => {
         cardSummaries={cardSummaries}
       />
 
-      <View style={styles.content}>
-        <CardDisplay cardData={cardData} loading={loading} error={error} />
-      </View>
+      <ScrollView style={styles.content}>
+        <CardDisplay activeType={activeType} cardData={cardData} loading={loading} error={error} />
+      </ScrollView>
     </SafeAreaView>
   );
 };

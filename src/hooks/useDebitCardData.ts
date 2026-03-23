@@ -3,6 +3,7 @@ import { DebitCardData } from '../types/cards.types';
 import { CardType, CardVariant, DebitCardStatus } from '../constants/cardTypes';
 
 const FAKE_DEBIT_DATA: DebitCardData = {
+  id: 'debit-001',
   type: CardType.DEBIT,
   variant: CardVariant.PHYSICAL,
   status: DebitCardStatus.ACTIVE,

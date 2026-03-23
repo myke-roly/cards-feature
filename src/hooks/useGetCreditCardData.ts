@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { CreditCardData } from '../types/cards.types';
+import { CreditCardData, CreditCardState } from '../types/cards.types';
 import { CardType, CardVariant, CreditCardStatus } from '../constants/cardTypes';
 
-const FAKE_ENABLED_DATA: CreditCardData = {
+const VIRTUAL_ENABLED: CreditCardData = {
+  id: 'credit-virtual-001',
   type: CardType.CREDIT,
   variant: CardVariant.VIRTUAL,
   status: CreditCardStatus.ENABLED,
@@ -17,61 +18,56 @@ const FAKE_ENABLED_DATA: CreditCardData = {
   totalPayment: 18500,
 };
 
-const FAKE_ACCEPTED_DATA: CreditCardData = {
+const PHYSICAL_ENABLED: CreditCardData = {
+  id: 'credit-physical-001',
   type: CardType.CREDIT,
   variant: CardVariant.PHYSICAL,
   status: CreditCardStatus.ACCEPTED,
-  cardNumber: '**** **** **** 8821',
+  cardNumber: '**** **** **** 7788',
   holderName: 'JUAN CARLOS PEREZ',
-  expirationDate: '03/29',
-  creditLimit: 35000,
-  usedBalance: 0,
-  availableBalance: 35000,
-  cutoffDate: '',
-  minimumPayment: 0,
-  totalPayment: 0,
+  expirationDate: '06/29',
+  creditLimit: 50000,
+  usedBalance: 12000,
+  availableBalance: 38000,
+  cutoffDate: '15/01/2026',
+  minimumPayment: 600,
+  totalPayment: 12000,
 };
 
-const FAKE_CANCELLED_DATA: CreditCardData = {
-  type: CardType.CREDIT,
-  variant: CardVariant.PHYSICAL,
-  status: CreditCardStatus.CANCELLED,
-  cardNumber: '**** **** **** 3367',
-  holderName: 'JUAN CARLOS PEREZ',
-  expirationDate: '08/24',
-  creditLimit: 25000,
-  usedBalance: 0,
-  availableBalance: 0,
-  cutoffDate: '',
-  minimumPayment: 0,
-  totalPayment: 0,
+// Escenarios para testing
+// Cambiar CURRENT_SCENARIO para probar diferentes casos
+const SCENARIOS = {
+  VIRTUAL_ONLY: {
+    virtualCard: VIRTUAL_ENABLED,
+    physicalCard: null,
+  },
+  PHYSICAL_ONLY: {
+    virtualCard: null,
+    physicalCard: PHYSICAL_ENABLED,
+  },
+  BOTH: {
+    virtualCard: VIRTUAL_ENABLED,
+    physicalCard: PHYSICAL_ENABLED,
+  },
 };
 
-// Cambiar este valor para testing: CreditCardStatus.ENABLED | ACCEPTED | CANCELLED
-const CURRENT_STATUS = CreditCardStatus.ENABLED;
+type ScenarioKey = keyof typeof SCENARIOS;
 
-const getDataByStatus = (status: CreditCardStatus): CreditCardData => {
-  switch (status) {
-    case CreditCardStatus.ENABLED:
-      return FAKE_ENABLED_DATA;
-    case CreditCardStatus.ACCEPTED:
-      return FAKE_ACCEPTED_DATA;
-    case CreditCardStatus.CANCELLED:
-      return FAKE_CANCELLED_DATA;
-    default:
-      return FAKE_ENABLED_DATA;
-  }
-};
+// Cambiar este valor para testing: 'VIRTUAL_ONLY' | 'PHYSICAL_ONLY' | 'BOTH'
+const CURRENT_SCENARIO: ScenarioKey = 'BOTH';
 
 interface UseGetCreditCardDataReturn {
-  data: CreditCardData | null;
+  data: CreditCardState;
   loading: boolean;
   error: string | null;
   refetch: () => void;
 }
 
 export const useGetCreditCardData = (): UseGetCreditCardDataReturn => {
-  const [data, setData] = useState<CreditCardData | null>(null);
+  const [data, setData] = useState<CreditCardState>({
+    virtualCard: null,
+    physicalCard: null,
+  });
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,7 +76,7 @@ export const useGetCreditCardData = (): UseGetCreditCardDataReturn => {
     setError(null);
 
     setTimeout(() => {
-      setData(getDataByStatus(CURRENT_STATUS));
+      setData(SCENARIOS[CURRENT_SCENARIO]);
       setLoading(false);
     }, 800);
   };

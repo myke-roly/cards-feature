@@ -19,6 +19,7 @@ export enum AdditionalCardStatus {
 }
 
 export interface CreditCardData {
+  id: string;
   type: CardType.CREDIT;
   variant: CardVariant;
   status: CreditCardStatus;
@@ -33,7 +34,13 @@ export interface CreditCardData {
   totalPayment: number;
 }
 
+export interface CreditCardState {
+  virtualCard: CreditCardData | null;
+  physicalCard: CreditCardData | null;
+}
+
 export interface DebitCardData {
+  id: string;
   type: CardType.DEBIT;
   variant: CardVariant;
   status: DebitCardStatus;
@@ -47,6 +54,7 @@ export interface DebitCardData {
 }
 
 export interface AdditionalCardData {
+  id: string;
   type: CardType.ADDITIONAL;
   variant: CardVariant.PHYSICAL;
   status: AdditionalCardStatus;
@@ -60,11 +68,19 @@ export interface AdditionalCardData {
   relationship: string;
 }
 
+export interface AdditionalCardCollection {
+  cards: AdditionalCardData[];
+  activeCount: number;
+  pendingCount: number;
+  totalCount: number;
+  canRequestMore: boolean;
+}
+
 export type CardData = CreditCardData | DebitCardData | AdditionalCardData;
 
 export interface CardSwitchState {
   activeType: CardType;
-  cardData: CardData | null;
+  cardData: CardData | CreditCardState | AdditionalCardCollection | null;
   loading: boolean;
   error: string | null;
 }
@@ -80,6 +96,7 @@ export interface CardSummary {
   isEnabled: boolean;
   variant: CardVariant;
   isVirtual: boolean;
+  additionalCount?: number;
 }
 
 export interface UseCardSwitchReturn extends CardSwitchState {
