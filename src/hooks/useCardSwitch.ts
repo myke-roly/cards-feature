@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
-import { CardType, CARD_TYPE_LABELS, CARD_TYPE_COLORS } from '../constants/cardTypes';
-import { CardData, CardSummary, UseCardSwitchReturn } from '../types/cards.types';
+import { CardType, CARD_TYPE_LABELS, CARD_TYPE_COLORS, CREDIT_CARD_STATUS_COLORS } from '../constants/cardTypes';
+import { CardData, CardSummary, CreditCardData, UseCardSwitchReturn } from '../types/cards.types';
 import { useGetCreditCardData } from './useGetCreditCardData';
 import { useDebitCardData } from './useDebitCardData';
 import { useAdditionalCardData } from './useAdditionalCardData';
@@ -50,11 +50,13 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
     const summaries: CardSummary[] = [];
 
     if (creditResult.data) {
+      const creditData = creditResult.data as CreditCardData;
       summaries.push({
         type: CardType.CREDIT,
-        lastFourDigits: getLastFourDigits(creditResult.data.cardNumber),
+        lastFourDigits: getLastFourDigits(creditData.cardNumber),
         label: CARD_TYPE_LABELS[CardType.CREDIT],
-        color: CARD_TYPE_COLORS[CardType.CREDIT],
+        color: CREDIT_CARD_STATUS_COLORS[creditData.status],
+        creditCardStatus: creditData.status,
       });
     }
 

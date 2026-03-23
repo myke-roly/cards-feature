@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { CreditCardData } from '../types/cards.types';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { CreditCardData, CreditCardStatus } from '../types/cards.types';
+import { CREDIT_CARD_STATUS_LABELS } from '../constants/cardTypes';
 
 interface CreditCardProps {
   data: CreditCardData;
@@ -10,13 +11,18 @@ const formatCurrency = (amount: number): string => {
   return `$${amount.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`;
 };
 
-export const CreditCard: React.FC<CreditCardProps> = ({ data }) => {
+const CreditCardEnabled: React.FC<{ data: CreditCardData }> = ({ data }) => {
   const usedPercentage = (data.usedBalance / data.creditLimit) * 100;
 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardType}>Tarjeta de Crédito</Text>
+        <View>
+          <Text style={styles.cardType}>Tarjeta de Crédito</Text>
+          <View style={[styles.statusBadge, { backgroundColor: '#34A853' }]}>
+            <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+          </View>
+        </View>
         <Text style={styles.cardNumber}>{data.cardNumber}</Text>
       </View>
 
@@ -56,6 +62,84 @@ export const CreditCard: React.FC<CreditCardProps> = ({ data }) => {
   );
 };
 
+const CreditCardAccepted: React.FC<{ data: CreditCardData }> = ({ data }) => {
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHeader}>
+        <View>
+          <Text style={styles.cardType}>Tarjeta de Crédito</Text>
+          <View style={[styles.statusBadge, { backgroundColor: '#F9AB00' }]}>
+            <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+          </View>
+        </View>
+        <Text style={styles.cardNumber}>{data.cardNumber}</Text>
+      </View>
+
+      <Text style={styles.holderName}>{data.holderName}</Text>
+
+      <View style={styles.benefitsSection}>
+        <Text style={styles.benefitsTitle}>Aprovecha nuestros beneficios</Text>
+        <View style={styles.benefitRow}>
+          <Text style={styles.benefitLabel}>Límite de crédito aprobado</Text>
+          <Text style={styles.benefitValue}>{formatCurrency(data.creditLimit)}</Text>
+        </View>
+      </View>
+
+      <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
+        <Text style={styles.primaryButtonText}>Habilitar tarjeta</Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const CreditCardCancelled: React.FC<{ data: CreditCardData }> = ({ data }) => {
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHeader}>
+        <View>
+          <Text style={styles.cardType}>Tarjeta de Crédito</Text>
+          <View style={[styles.statusBadge, { backgroundColor: '#EA4335' }]}>
+            <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+          </View>
+        </View>
+        <Text style={styles.cardNumber}>{data.cardNumber}</Text>
+      </View>
+
+      <Text style={styles.holderName}>{data.holderName}</Text>
+
+      <View style={styles.cancelledMessage}>
+        <Text style={styles.cancelledIcon}>⚠️</Text>
+        <Text style={styles.cancelledText}>Esta tarjeta ha sido cancelada</Text>
+        <Text style={styles.cancelledSubtext}>
+          Ya no puedes realizar compras con esta tarjeta
+        </Text>
+      </View>
+
+      <View style={styles.buttonGroup}>
+        <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
+          <Text style={styles.primaryButtonText}>Pagar tarjeta</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.8}>
+          <Text style={styles.secondaryButtonText}>Ver resúmenes</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+export const CreditCard: React.FC<CreditCardProps> = ({ data }) => {
+  switch (data.status) {
+    case CreditCardStatus.ENABLED:
+      return <CreditCardEnabled data={data} />;
+    case CreditCardStatus.ACCEPTED:
+      return <CreditCardAccepted data={data} />;
+    case CreditCardStatus.CANCELLED:
+      return <CreditCardCancelled data={data} />;
+    default:
+      return <CreditCardEnabled data={data} />;
+  }
+};
+
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
@@ -72,7 +156,7 @@ const styles = StyleSheet.create({
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 8,
   },
   cardType: {
@@ -81,6 +165,19 @@ const styles = StyleSheet.create({
     color: '#1A73E8',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+    alignSelf: 'flex-start',
+  },
+  statusText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    textTransform: 'uppercase',
   },
   cardNumber: {
     fontSize: 14,
@@ -146,5 +243,81 @@ const styles = StyleSheet.create({
   totalPayment: {
     fontWeight: '700',
     color: '#FF3B30',
+  },
+  benefitsSection: {
+    backgroundColor: '#FFF8E1',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+  },
+  benefitsTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#F9AB00',
+    marginBottom: 12,
+  },
+  benefitRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  benefitLabel: {
+    fontSize: 13,
+    color: '#666666',
+  },
+  benefitValue: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1A1A1A',
+  },
+  cancelledMessage: {
+    alignItems: 'center',
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#F0F0F0',
+    marginBottom: 20,
+  },
+  cancelledIcon: {
+    fontSize: 32,
+    marginBottom: 8,
+  },
+  cancelledText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#EA4335',
+    marginBottom: 4,
+  },
+  cancelledSubtext: {
+    fontSize: 13,
+    color: '#888888',
+    textAlign: 'center',
+  },
+  primaryButton: {
+    backgroundColor: '#1A73E8',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  buttonGroup: {
+    gap: 10,
+  },
+  secondaryButton: {
+    backgroundColor: '#F0F0F0',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1A1A1A',
   },
 });

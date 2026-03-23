@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { CreditCardData } from '../types/cards.types';
-import { CardType } from '../constants/cardTypes';
+import { CardType, CreditCardStatus } from '../constants/cardTypes';
 
-const FAKE_CREDIT_DATA: CreditCardData = {
+const FAKE_ENABLED_DATA: CreditCardData = {
   type: CardType.CREDIT,
+  status: CreditCardStatus.ENABLED,
   cardNumber: '**** **** **** 4532',
   holderName: 'JUAN CARLOS PEREZ',
   expirationDate: '12/28',
@@ -13,6 +14,50 @@ const FAKE_CREDIT_DATA: CreditCardData = {
   cutoffDate: '15/01/2026',
   minimumPayment: 925,
   totalPayment: 18500,
+};
+
+const FAKE_ACCEPTED_DATA: CreditCardData = {
+  type: CardType.CREDIT,
+  status: CreditCardStatus.ACCEPTED,
+  cardNumber: '**** **** **** 8821',
+  holderName: 'JUAN CARLOS PEREZ',
+  expirationDate: '03/29',
+  creditLimit: 35000,
+  usedBalance: 0,
+  availableBalance: 35000,
+  cutoffDate: '',
+  minimumPayment: 0,
+  totalPayment: 0,
+};
+
+const FAKE_CANCELLED_DATA: CreditCardData = {
+  type: CardType.CREDIT,
+  status: CreditCardStatus.CANCELLED,
+  cardNumber: '**** **** **** 3367',
+  holderName: 'JUAN CARLOS PEREZ',
+  expirationDate: '08/24',
+  creditLimit: 25000,
+  usedBalance: 0,
+  availableBalance: 0,
+  cutoffDate: '',
+  minimumPayment: 0,
+  totalPayment: 0,
+};
+
+// Cambiar este valor para testing: CreditCardStatus.ENABLED | ACCEPTED | CANCELLED
+const CURRENT_STATUS = CreditCardStatus.ACCEPTED;
+
+const getDataByStatus = (status: CreditCardStatus): CreditCardData => {
+  switch (status) {
+    case CreditCardStatus.ENABLED:
+      return FAKE_ENABLED_DATA;
+    case CreditCardStatus.ACCEPTED:
+      return FAKE_ACCEPTED_DATA;
+    case CreditCardStatus.CANCELLED:
+      return FAKE_CANCELLED_DATA;
+    default:
+      return FAKE_ENABLED_DATA;
+  }
 };
 
 interface UseGetCreditCardDataReturn {
@@ -32,7 +77,7 @@ export const useGetCreditCardData = (): UseGetCreditCardDataReturn => {
     setError(null);
 
     setTimeout(() => {
-      setData(FAKE_CREDIT_DATA);
+      setData(getDataByStatus(CURRENT_STATUS));
       setLoading(false);
     }, 800);
   };

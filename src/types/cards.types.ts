@@ -1,7 +1,14 @@
 import { CardType } from '../constants/cardTypes';
 
+export enum CreditCardStatus {
+  ENABLED = 'enabled',
+  ACCEPTED = 'accepted',
+  CANCELLED = 'cancelled',
+}
+
 export interface CreditCardData {
   type: CardType.CREDIT;
+  status: CreditCardStatus;
   cardNumber: string;
   holderName: string;
   expirationDate: string;
@@ -50,6 +57,7 @@ export interface CardSummary {
   lastFourDigits: string;
   label: string;
   color: string;
+  creditCardStatus?: CreditCardStatus;
 }
 
 export interface UseCardSwitchReturn extends CardSwitchState {
