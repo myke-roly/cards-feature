@@ -1,0 +1,58 @@
+import { CardType } from '../constants/cardTypes';
+
+export interface CreditCardData {
+  type: CardType.CREDIT;
+  cardNumber: string;
+  holderName: string;
+  expirationDate: string;
+  creditLimit: number;
+  usedBalance: number;
+  availableBalance: number;
+  cutoffDate: string;
+  minimumPayment: number;
+  totalPayment: number;
+}
+
+export interface DebitCardData {
+  type: CardType.DEBIT;
+  cardNumber: string;
+  holderName: string;
+  expirationDate: string;
+  availableBalance: number;
+  linkedAccount: string;
+  lastDeposit: number;
+  lastDepositDate: string;
+}
+
+export interface AdditionalCardData {
+  type: CardType.ADDITIONAL;
+  cardNumber: string;
+  holderName: string;
+  expirationDate: string;
+  creditLimit: number;
+  usedBalance: number;
+  availableBalance: number;
+  mainCardHolder: string;
+  relationship: string;
+}
+
+export type CardData = CreditCardData | DebitCardData | AdditionalCardData;
+
+export interface CardSwitchState {
+  activeType: CardType;
+  cardData: CardData | null;
+  loading: boolean;
+  error: string | null;
+}
+
+export interface CardSummary {
+  type: CardType;
+  lastFourDigits: string;
+  label: string;
+  color: string;
+}
+
+export interface UseCardSwitchReturn extends CardSwitchState {
+  setActiveType: (type: CardType) => void;
+  cardSummaries: CardSummary[];
+}
