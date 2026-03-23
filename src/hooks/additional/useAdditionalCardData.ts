@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { AdditionalCardData, AdditionalCardCollection } from '../types/cards.types';
-import { CardType, CardVariant, AdditionalCardStatus, MAX_ADDITIONAL_CARDS } from '../constants/cardTypes';
+import { AdditionalCardData, AdditionalCardCollection } from '../../types/cards.types';
+import { CardType, CardVariant, AdditionalCardStatus, MAX_ADDITIONAL_CARDS } from '../../constants/cardTypes';
 
 const ADDITIONAL_1_ACTIVE: AdditionalCardData = {
   id: 'additional-001',

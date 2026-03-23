@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { DebitCardData } from '../types/cards.types';
-import { CardType, CardVariant, DebitCardStatus } from '../constants/cardTypes';
+import { DebitCardData } from '../../types/cards.types';
+import { CardType, CardVariant, DebitCardStatus } from '../../constants/cardTypes';
 
 const FAKE_DEBIT_DATA: DebitCardData = {
   id: 'debit-001',

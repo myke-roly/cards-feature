@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { CreditCardData, CreditCardState } from '../types/cards.types';
-import { CardType, CardVariant, CreditCardStatus } from '../constants/cardTypes';
+import { CreditCardData, CreditCardState } from '../../types/cards.types';
+import { CardType, CardVariant, CreditCardStatus } from '../../constants/cardTypes';
 
 const VIRTUAL_ENABLED: CreditCardData = {
   id: 'credit-virtual-001',
@@ -22,7 +22,7 @@ const PHYSICAL_ENABLED: CreditCardData = {
   id: 'credit-physical-001',
   type: CardType.CREDIT,
   variant: CardVariant.PHYSICAL,
-  status: CreditCardStatus.ACCEPTED,
+  status: CreditCardStatus.ENABLED,
   cardNumber: '**** **** **** 7788',
   holderName: 'JUAN CARLOS PEREZ',
   expirationDate: '06/29',
@@ -32,6 +32,22 @@ const PHYSICAL_ENABLED: CreditCardData = {
   cutoffDate: '15/01/2026',
   minimumPayment: 600,
   totalPayment: 12000,
+};
+
+const PHYSICAL_PENDING: CreditCardData = {
+  id: 'credit-physical-002',
+  type: CardType.CREDIT,
+  variant: CardVariant.PHYSICAL,
+  status: CreditCardStatus.ACCEPTED,
+  cardNumber: '**** **** **** 9900',
+  holderName: 'JUAN CARLOS PEREZ',
+  expirationDate: '',
+  creditLimit: 50000,
+  usedBalance: 0,
+  availableBalance: 50000,
+  cutoffDate: '',
+  minimumPayment: 0,
+  totalPayment: 0,
 };
 
 // Escenarios para testing
@@ -49,12 +65,16 @@ const SCENARIOS = {
     virtualCard: VIRTUAL_ENABLED,
     physicalCard: PHYSICAL_ENABLED,
   },
+  VIRTUAL_ENABLED_PHYSICAL_PENDING: {
+    virtualCard: VIRTUAL_ENABLED,
+    physicalCard: PHYSICAL_PENDING,
+  },
 };
 
 type ScenarioKey = keyof typeof SCENARIOS;
 
-// Cambiar este valor para testing: 'VIRTUAL_ONLY' | 'PHYSICAL_ONLY' | 'BOTH'
-const CURRENT_SCENARIO: ScenarioKey = 'BOTH';
+// Cambiar este valor para testing: 'VIRTUAL_ONLY' | 'PHYSICAL_ONLY' | 'BOTH' | 'VIRTUAL_ENABLED_PHYSICAL_PENDING'
+const CURRENT_SCENARIO: ScenarioKey = 'PHYSICAL_ONLY';
 
 interface UseGetCreditCardDataReturn {
   data: CreditCardState;

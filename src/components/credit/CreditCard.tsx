@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { CreditCardData, CreditCardState, CreditCardStatus } from '../types/cards.types';
-import { CardVariant, CREDIT_CARD_STATUS_LABELS, CARD_VARIANT_LABELS } from '../constants/cardTypes';
+import { CreditCardData, CreditCardState, CreditCardStatus } from '../../types/cards.types';
+import { CardVariant, CREDIT_CARD_STATUS_LABELS, CARD_VARIANT_LABELS } from '../../constants/cardTypes';
 
 interface CreditCardProps {
   data: CreditCardState;
@@ -130,23 +130,76 @@ const RequestPhysicalCard: React.FC = () => {
   );
 };
 
+const EnablePhysicalCard: React.FC<{ data: CreditCardData }> = ({ data }) => {
+  return (
+    <View style={[styles.card, styles.pendingPhysicalCard]}>
+      <View style={styles.cardHeader}>
+        <View style={styles.headerLeft}>
+          <Text style={styles.cardType}>Tarjeta de Crédito</Text>
+          <View style={styles.badgeRow}>
+            <View style={[styles.statusBadge, { backgroundColor: '#F9AB00' }]}>
+              <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+            </View>
+            <View style={styles.variantBadge}>
+              <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.pendingPhysicalSection}>
+        <Text style={styles.pendingPhysicalTitle}>Tu tarjeta física está lista</Text>
+        <Text style={styles.pendingPhysicalSubtitle}>
+          Habilítala para usarla en establecimientos físicos
+        </Text>
+        <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
+          <Text style={styles.primaryButtonText}>Habilitar tarjeta física</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
 export const CreditCard: React.FC<CreditCardProps> = ({ data }) => {
   const hasVirtual = !!data.virtualCard;
   const hasPhysical = !!data.physicalCard;
+  const virtualEnabled = hasVirtual && data.virtualCard!.status === CreditCardStatus.ENABLED;
+  const physicalEnabled = hasPhysical && data.physicalCard!.status === CreditCardStatus.ENABLED;
+  const physicalPending = hasPhysical && data.physicalCard!.status === CreditCardStatus.ACCEPTED;
 
-  // Si tiene física, mostrar la física (prioridad)
-  if (hasPhysical) {
-    return <CreditCardItem data={data.physicalCard!} />;
-  }
-
-  // Si solo tiene virtual, mostrar virtual + opción de solicitar física
-  if (hasVirtual) {
+  // Caso 1: Virtual habilitada + Física pendiente
+  if (hasVirtual && virtualEnabled && hasPhysical && physicalPending) {
     return (
       <View>
         <CreditCardItem data={data.virtualCard!} />
-        {data.virtualCard!.status === CreditCardStatus.ENABLED && <RequestPhysicalCard />}
+        <EnablePhysicalCard data={data.physicalCard!} />
       </View>
     );
+  }
+
+  // Caso 2: Física habilitada (prioridad)
+  if (hasPhysical && physicalEnabled) {
+    return <CreditCardItem data={data.physicalCard!} />;
+  }
+
+  // Caso 3: Solo virtual habilitada
+  if (hasVirtual && virtualEnabled) {
+    return (
+      <View>
+        <CreditCardItem data={data.virtualCard!} />
+        <RequestPhysicalCard />
+      </View>
+    );
+  }
+
+  // Caso 4: Solo virtual pendiente
+  if (hasVirtual && !virtualEnabled) {
+    return <CreditCardItem data={data.virtualCard!} />;
+  }
+
+  // Caso 5: Solo física pendiente
+  if (hasPhysical && physicalPending) {
+    return <CreditCardItem data={data.physicalCard!} />;
   }
 
   // No tiene ninguna tarjeta
@@ -341,6 +394,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: '#FFFFFF',
+    width: '100%',
   },
   buttonGroup: {
     gap: 10,
@@ -380,5 +434,31 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14,
     color: '#888888',
+  },
+  pendingPhysicalCard: {
+    backgroundColor: '#F0F7FF',
+    borderWidth: 1,
+    borderColor: '#1A73E8',
+    borderStyle: 'dashed',
+  },
+  pendingPhysicalSection: {
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#D0E3FF',
+    marginTop: 10,
+    paddingTop: 20,
+  },
+  pendingPhysicalTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1A73E8',
+    marginBottom: 8,
+  },
+  pendingPhysicalSubtitle: {
+    fontSize: 13,
+    color: '#666666',
+    textAlign: 'center',
+    marginBottom: 16,
   },
 });

@@ -2,9 +2,9 @@ import React from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { CardType } from '../constants/cardTypes';
 import { CardData, CreditCardState, DebitCardData, AdditionalCardCollection } from '../types/cards.types';
-import { CreditCard } from './CreditCard';
-import { DebitCard } from './DebitCard';
-import { AdditionalCard } from './AdditionalCard';
+import { CreditCard } from './credit/CreditCard';
+import { DebitCard } from './debit/DebitCard';
+import { AdditionalCard } from './additional/AdditionalCard';
 
 interface CardDisplayProps {
   activeType: CardType;

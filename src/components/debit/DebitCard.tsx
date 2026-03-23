@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { DebitCardData } from '../types/cards.types';
-import { CardVariant, CARD_VARIANT_LABELS } from '../constants/cardTypes';
+import { DebitCardData } from '../../types/cards.types';
+import { CardVariant, CARD_VARIANT_LABELS } from '../../constants/cardTypes';
 
 interface DebitCardProps {
   data: DebitCardData;

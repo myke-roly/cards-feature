@@ -17,9 +17,9 @@ import {
   AdditionalCardCollection,
   UseCardSwitchReturn,
 } from '../types/cards.types';
-import { useGetCreditCardData } from './useGetCreditCardData';
-import { useDebitCardData } from './useDebitCardData';
-import { useAdditionalCardData } from './useAdditionalCardData';
+import { useGetCreditCardData } from './credit/useGetCreditCardData';
+import { useDebitCardData } from './debit/useDebitCardData';
+import { useAdditionalCardData } from './additional/useAdditionalCardData';
 
 const getLastFourDigits = (cardNumber: string): string => {
   const digits = cardNumber.replace(/\s/g, '');

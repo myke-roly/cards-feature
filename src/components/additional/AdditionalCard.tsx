@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { AdditionalCardData, AdditionalCardCollection, AdditionalCardStatus } from '../types/cards.types';
-import { ADDITIONAL_CARD_STATUS_LABELS, MAX_ADDITIONAL_CARDS } from '../constants/cardTypes';
+import { AdditionalCardData, AdditionalCardCollection, AdditionalCardStatus } from '../../types/cards.types';
+import { ADDITIONAL_CARD_STATUS_LABELS, MAX_ADDITIONAL_CARDS } from '../../constants/cardTypes';
 
 interface AdditionalCardProps {
   data: AdditionalCardCollection;
