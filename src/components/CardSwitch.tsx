@@ -31,9 +31,15 @@ export const CardSwitch: React.FC<CardSwitchProps> = ({
             <Text style={[styles.cardLabel, isActive && styles.cardLabelActive]}>
               {card.label}
             </Text>
-            <Text style={[styles.cardDigits, isActive && styles.cardDigitsActive]}>
-              **** {card.lastFourDigits}
-            </Text>
+            {card.isEnabled ? (
+              <Text style={[styles.cardDigits, isActive && styles.cardDigitsActive]}>
+                **** {card.lastFourDigits}
+              </Text>
+            ) : (
+              <Text style={[styles.cardDigits, isActive && styles.cardDigitsActive, styles.hiddenDigits]}>
+                •••• ••••
+              </Text>
+            )}
           </TouchableOpacity>
         );
       })}
@@ -83,5 +89,9 @@ const styles = StyleSheet.create({
   },
   cardDigitsActive: {
     color: 'rgba(255, 255, 255, 0.9)',
+  },
+  hiddenDigits: {
+    letterSpacing: 2,
+    fontSize: 11,
   },
 });

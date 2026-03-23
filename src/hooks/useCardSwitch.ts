@@ -1,6 +1,23 @@
 import { useState, useMemo } from 'react';
-import { CardType, CARD_TYPE_LABELS, CARD_TYPE_COLORS, CREDIT_CARD_STATUS_COLORS } from '../constants/cardTypes';
-import { CardData, CardSummary, CreditCardData, UseCardSwitchReturn } from '../types/cards.types';
+import {
+  CardType,
+  CARD_TYPE_LABELS,
+  CARD_TYPE_COLORS,
+  CreditCardStatus,
+  DebitCardStatus,
+  AdditionalCardStatus,
+  CREDIT_CARD_STATUS_COLORS,
+  DEBIT_CARD_STATUS_COLORS,
+  ADDITIONAL_CARD_STATUS_COLORS,
+} from '../constants/cardTypes';
+import {
+  CardData,
+  CardSummary,
+  CreditCardData,
+  DebitCardData,
+  AdditionalCardData,
+  UseCardSwitchReturn,
+} from '../types/cards.types';
 import { useGetCreditCardData } from './useGetCreditCardData';
 import { useDebitCardData } from './useDebitCardData';
 import { useAdditionalCardData } from './useAdditionalCardData';
@@ -9,6 +26,15 @@ const getLastFourDigits = (cardNumber: string): string => {
   const digits = cardNumber.replace(/\s/g, '');
   return digits.slice(-4);
 };
+
+const isCreditEnabled = (status: CreditCardStatus): boolean =>
+  status === CreditCardStatus.ENABLED;
+
+const isDebitEnabled = (status: DebitCardStatus): boolean =>
+  status === DebitCardStatus.ACTIVE;
+
+const isAdditionalEnabled = (status: AdditionalCardStatus): boolean =>
+  status === AdditionalCardStatus.ACTIVE;
 
 export const useCardSwitch = (): UseCardSwitchReturn => {
   const [activeType, setActiveType] = useState<CardType>(CardType.CREDIT);
@@ -50,31 +76,38 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
     const summaries: CardSummary[] = [];
 
     if (creditResult.data) {
-      const creditData = creditResult.data as CreditCardData;
+      const data = creditResult.data as CreditCardData;
       summaries.push({
         type: CardType.CREDIT,
-        lastFourDigits: getLastFourDigits(creditData.cardNumber),
+        lastFourDigits: getLastFourDigits(data.cardNumber),
         label: CARD_TYPE_LABELS[CardType.CREDIT],
-        color: CREDIT_CARD_STATUS_COLORS[creditData.status],
-        creditCardStatus: creditData.status,
+        color: CREDIT_CARD_STATUS_COLORS[data.status],
+        status: data.status,
+        isEnabled: isCreditEnabled(data.status),
       });
     }
 
     if (debitResult.data) {
+      const data = debitResult.data as DebitCardData;
       summaries.push({
         type: CardType.DEBIT,
-        lastFourDigits: getLastFourDigits(debitResult.data.cardNumber),
+        lastFourDigits: getLastFourDigits(data.cardNumber),
         label: CARD_TYPE_LABELS[CardType.DEBIT],
-        color: CARD_TYPE_COLORS[CardType.DEBIT],
+        color: DEBIT_CARD_STATUS_COLORS[data.status],
+        status: data.status,
+        isEnabled: isDebitEnabled(data.status),
       });
     }
 
     if (additionalResult.data) {
+      const data = additionalResult.data as AdditionalCardData;
       summaries.push({
         type: CardType.ADDITIONAL,
-        lastFourDigits: getLastFourDigits(additionalResult.data.cardNumber),
+        lastFourDigits: getLastFourDigits(data.cardNumber),
         label: CARD_TYPE_LABELS[CardType.ADDITIONAL],
-        color: CARD_TYPE_COLORS[CardType.ADDITIONAL],
+        color: ADDITIONAL_CARD_STATUS_COLORS[data.status],
+        status: data.status,
+        isEnabled: isAdditionalEnabled(data.status),
       });
     }
 

@@ -66,12 +66,15 @@ export interface CardSwitchState {
   error: string | null;
 }
 
+export type AnyCardStatus = CreditCardStatus | DebitCardStatus | AdditionalCardStatus;
+
 export interface CardSummary {
   type: CardType;
   lastFourDigits: string;
   label: string;
   color: string;
-  creditCardStatus?: CreditCardStatus;
+  status: AnyCardStatus;
+  isEnabled: boolean;
 }
 
 export interface UseCardSwitchReturn extends CardSwitchState {
