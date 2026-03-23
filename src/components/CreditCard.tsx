@@ -72,7 +72,6 @@ const CreditCardAccepted: React.FC<{ data: CreditCardData }> = ({ data }) => {
             <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
           </View>
         </View>
-        <Text style={styles.cardNumber}>{data.cardNumber}</Text>
       </View>
 
       <Text style={styles.holderName}>{data.holderName}</Text>

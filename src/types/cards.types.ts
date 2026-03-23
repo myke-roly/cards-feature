@@ -6,6 +6,18 @@ export enum CreditCardStatus {
   CANCELLED = 'cancelled',
 }
 
+export enum DebitCardStatus {
+  ACTIVE = 'active',
+  BLOCKED = 'blocked',
+  EXPIRED = 'expired',
+}
+
+export enum AdditionalCardStatus {
+  ACTIVE = 'active',
+  PENDING = 'pending',
+  CANCELLED = 'cancelled',
+}
+
 export interface CreditCardData {
   type: CardType.CREDIT;
   status: CreditCardStatus;
@@ -22,6 +34,7 @@ export interface CreditCardData {
 
 export interface DebitCardData {
   type: CardType.DEBIT;
+  status: DebitCardStatus;
   cardNumber: string;
   holderName: string;
   expirationDate: string;
@@ -33,6 +46,7 @@ export interface DebitCardData {
 
 export interface AdditionalCardData {
   type: CardType.ADDITIONAL;
+  status: AdditionalCardStatus;
   cardNumber: string;
   holderName: string;
   expirationDate: string;

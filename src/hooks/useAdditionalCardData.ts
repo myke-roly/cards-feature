@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { AdditionalCardData } from '../types/cards.types';
-import { CardType } from '../constants/cardTypes';
+import { CardType, AdditionalCardStatus } from '../constants/cardTypes';
 
 const FAKE_ADDITIONAL_DATA: AdditionalCardData = {
   type: CardType.ADDITIONAL,
+  status: AdditionalCardStatus.ACTIVE,
   cardNumber: '**** **** **** 2156',
   holderName: 'MARIA ELENA PEREZ',
   expirationDate: '09/27',
