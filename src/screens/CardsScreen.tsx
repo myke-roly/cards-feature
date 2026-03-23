@@ -240,9 +240,8 @@ const styles = StyleSheet.create({
     marginTop: -32,
     zIndex: 10,
     paddingHorizontal: 16,
-    marginBottom: 16
   },
   spacer: {
-    height: HEADER_HEIGHT + 32,
+    height: HEADER_HEIGHT + 22,
   },
 });
