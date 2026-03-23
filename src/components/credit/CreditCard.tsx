@@ -15,6 +15,85 @@ const CreditCardItem: React.FC<{ data: CreditCardData }> = ({ data }) => {
   const usedPercentage = (data.usedBalance / data.creditLimit) * 100;
   const isActive = data.status === CreditCardStatus.ENABLED;
 
+  if (isActive) {
+    return (
+      <View>
+        <View style={styles.walletCard}>
+          <Text style={styles.walletLabel}>Movimientos</Text>
+          <View style={styles.walletAmountContainer}>
+            <Text style={styles.walletMainAmount}>{formatCurrency(data.availableBalance)}</Text>
+            <Text style={styles.walletSubAmount}>U$D 23</Text>
+          </View>
+          <Text style={styles.walletLimitText}>
+            Tu límite es de <Text style={styles.walletLimitBold}>{formatCurrency(data.creditLimit)}</Text>
+          </Text>
+
+          <View style={styles.walletDivider} />
+
+          <View style={styles.walletDatesRow}>
+            <View>
+              <Text style={styles.walletDateLabel}>Cierra</Text>
+              <Text style={styles.walletDateValue}>{data.cutoffDate}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={styles.walletDateLabel}>Vence</Text>
+              <Text style={styles.walletDateValue}>12 de mayo</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.walletCard}>
+          <Text style={styles.walletAutoDebitText}>Estás adherido al débito automático por el pago total</Text>
+          <TouchableOpacity>
+            <Text style={styles.walletStopDebit}>Stop debit</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.walletCard}>
+          <Text style={styles.walletLabel}>Últimos movimientos</Text>
+
+          <View style={styles.walletTxItem}>
+            <View>
+              <Text style={styles.walletTxTitle}>Adidas</Text>
+              <Text style={styles.walletTxSub}>Cuota 4 de 8</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={styles.walletTxAmount}>$ 32.340,00</Text>
+              <Text style={styles.walletTxSub}>Mar 4</Text>
+            </View>
+          </View>
+          <View style={styles.walletTxDivider} />
+
+          <View style={styles.walletTxItem}>
+            <View>
+              <Text style={styles.walletTxTitle}>La Panera Rosa</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={styles.walletTxAmount}>$ 15.250,00</Text>
+              <Text style={styles.walletTxSub}>Sab 1</Text>
+            </View>
+          </View>
+          <View style={styles.walletTxDivider} />
+
+          <View style={styles.walletTxItem}>
+            <View>
+              <Text style={styles.walletTxTitle}>Bonificación promo ABC</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={[styles.walletTxAmount, { color: '#2D8A5B' }]}>$ 7.500,00</Text>
+              <Text style={styles.walletTxSub}>Vie 28</Text>
+            </View>
+          </View>
+
+          <TouchableOpacity style={styles.walletViewMore}>
+            <Text style={styles.walletViewMoreText}>Ver más</Text>
+            <Text style={[styles.walletViewMoreText, { fontSize: 20, marginTop: -2 }]}>›</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
@@ -23,7 +102,7 @@ const CreditCardItem: React.FC<{ data: CreditCardData }> = ({ data }) => {
           <View style={styles.badgeRow}>
             <View style={[
               styles.statusBadge,
-              { backgroundColor: isActive ? '#34A853' : data.status === CreditCardStatus.ACCEPTED ? '#F9AB00' : '#EA4335' }
+              { backgroundColor: data.status === CreditCardStatus.ACCEPTED ? '#F9AB00' : '#EA4335' }
             ]}>
               <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
             </View>
@@ -39,47 +118,12 @@ const CreditCardItem: React.FC<{ data: CreditCardData }> = ({ data }) => {
 
       <Text style={styles.holderName}>{data.holderName}</Text>
 
-      {isActive && (
-        <View style={styles.balanceSection}>
-          <View style={styles.balanceRow}>
-            <Text style={styles.balanceLabel}>Disponible</Text>
-            <Text style={styles.balanceValue}>{formatCurrency(data.availableBalance)}</Text>
-          </View>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: `${usedPercentage}%` }]} />
-          </View>
-          <View style={styles.balanceRow}>
-            <Text style={styles.balanceLabel}>Usado {formatCurrency(data.usedBalance)}</Text>
-            <Text style={styles.balanceLabel}>Límite {formatCurrency(data.creditLimit)}</Text>
-          </View>
-        </View>
-      )}
-
       {data.status === CreditCardStatus.ACCEPTED && (
         <View style={styles.benefitsSection}>
           <Text style={styles.benefitsTitle}>Aprovecha nuestros beneficios</Text>
           <View style={styles.benefitRow}>
             <Text style={styles.benefitLabel}>Límite de crédito aprobado</Text>
             <Text style={styles.benefitValue}>{formatCurrency(data.creditLimit)}</Text>
-          </View>
-        </View>
-      )}
-
-      {isActive && (
-        <View style={styles.detailsSection}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Fecha de corte</Text>
-            <Text style={styles.detailValue}>{data.cutoffDate}</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Pago mínimo</Text>
-            <Text style={styles.detailValue}>{formatCurrency(data.minimumPayment)}</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Pago total</Text>
-            <Text style={[styles.detailValue, styles.totalPayment]}>
-              {formatCurrency(data.totalPayment)}
-            </Text>
           </View>
         </View>
       )}
@@ -460,5 +504,112 @@ const styles = StyleSheet.create({
     color: '#666666',
     textAlign: 'center',
     marginBottom: 16,
+  },
+  walletCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 24,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 20,
+    elevation: 3,
+  },
+  walletLabel: {
+    fontSize: 14,
+    color: '#666666',
+    marginBottom: 8,
+  },
+  walletAmountContainer: {
+    marginBottom: 16,
+  },
+  walletMainAmount: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#000000',
+  },
+  walletSubAmount: {
+    fontSize: 18,
+    fontWeight: '500',
+    color: '#000000',
+  },
+  walletLimitText: {
+    fontSize: 12,
+    color: '#666666',
+    marginBottom: 16,
+  },
+  walletLimitBold: {
+    fontWeight: '700',
+    color: '#000000',
+  },
+  walletDivider: {
+    height: 1,
+    backgroundColor: '#F0F0F0',
+    marginBottom: 16,
+  },
+  walletDatesRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  walletDateLabel: {
+    fontSize: 12,
+    color: '#666666',
+    marginBottom: 4,
+  },
+  walletDateValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#000000',
+  },
+  walletAutoDebitText: {
+    fontSize: 14,
+    color: '#000000',
+    marginBottom: 12,
+  },
+  walletStopDebit: {
+    color: '#6200EE',
+    fontWeight: '600',
+    fontSize: 14,
+    textDecorationLine: 'underline',
+  },
+  walletTxItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  walletTxTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#000000',
+    marginBottom: 2,
+  },
+  walletTxSub: {
+    fontSize: 12,
+    color: '#666666',
+  },
+  walletTxAmount: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#000000',
+    marginBottom: 2,
+  },
+  walletTxDivider: {
+    height: 1,
+    backgroundColor: '#F9F9F9',
+    marginBottom: 12,
+  },
+  walletViewMore: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
+    paddingTop: 8,
+  },
+  walletViewMoreText: {
+    color: '#6200EE',
+    fontWeight: '500',
+    fontSize: 15,
   },
 });
