@@ -1,5 +1,5 @@
-import { CardType, CardVariant } from '../constants/cardTypes';
-import { DebitCardStatus } from '../constants/debitCardTypes';
+import { CardType, CardVariant } from '../../constants/cardTypes';
+import { DebitCardStatus } from '../../constants/debitCardTypes';
 
 export interface DebitCardData {
   id: string;

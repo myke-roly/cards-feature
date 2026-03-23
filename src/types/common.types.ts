@@ -2,14 +2,18 @@ import { CardType, CardVariant } from '../constants/cardTypes';
 import { CreditCardStatus } from '../constants/creditCardTypes';
 import { DebitCardStatus } from '../constants/debitCardTypes';
 import { AdditionalCardStatus } from '../constants/additionalCardTypes';
-import { CreditCardData, CreditCardState } from './creditCard.types';
-import { DebitCardData } from './debitCard.types';
-import { AdditionalCardData, AdditionalCardCollection } from './additionalCard.types';
+import { CreditCardData, CreditCardState } from './credit/creditCardData.types';
+import { DebitCardData } from './debit/debitCardData.types';
+import { AdditionalCardData, AdditionalCardCollection } from './additional/additionalCardData.types';
 
-// Re-export from specific types
-export * from './creditCard.types';
-export * from './debitCard.types';
-export * from './additionalCard.types';
+// Re-export from credit types
+export * from './credit';
+
+// Re-export from debit types
+export * from './debit';
+
+// Re-export from additional types
+export * from './additional';
 
 // Re-export status enums from constants
 export { CreditCardStatus } from '../constants/creditCardTypes';

@@ -1,5 +1,5 @@
-import { CardType, CardVariant } from '../constants/cardTypes';
-import { AdditionalCardStatus } from '../constants/additionalCardTypes';
+import { CardType, CardVariant } from '../../constants/cardTypes';
+import { AdditionalCardStatus } from '../../constants/additionalCardTypes';
 
 export interface AdditionalCardData {
   id: string;
