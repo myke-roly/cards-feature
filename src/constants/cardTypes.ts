@@ -4,6 +4,11 @@ export enum CardType {
   ADDITIONAL = 'additional',
 }
 
+export enum CardVariant {
+  PHYSICAL = 'physical',
+  VIRTUAL = 'virtual',
+}
+
 export enum CreditCardStatus {
   ENABLED = 'enabled',
   ACCEPTED = 'accepted',
@@ -26,6 +31,11 @@ export const CARD_TYPE_LABELS: Record<CardType, string> = {
   [CardType.CREDIT]: 'Crédito',
   [CardType.DEBIT]: 'Débito',
   [CardType.ADDITIONAL]: 'Adicional',
+};
+
+export const CARD_VARIANT_LABELS: Record<CardVariant, string> = {
+  [CardVariant.PHYSICAL]: 'Física',
+  [CardVariant.VIRTUAL]: 'Virtual',
 };
 
 export const CARD_TYPE_ORDER: CardType[] = [

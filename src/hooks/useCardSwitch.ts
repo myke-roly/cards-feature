@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   CardType,
+  CardVariant,
   CARD_TYPE_LABELS,
-  CARD_TYPE_COLORS,
   CreditCardStatus,
   DebitCardStatus,
   AdditionalCardStatus,
@@ -84,6 +84,8 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
         color: CREDIT_CARD_STATUS_COLORS[data.status],
         status: data.status,
         isEnabled: isCreditEnabled(data.status),
+        variant: data.variant,
+        isVirtual: data.variant === CardVariant.VIRTUAL,
       });
     }
 
@@ -96,6 +98,8 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
         color: DEBIT_CARD_STATUS_COLORS[data.status],
         status: data.status,
         isEnabled: isDebitEnabled(data.status),
+        variant: data.variant,
+        isVirtual: data.variant === CardVariant.VIRTUAL,
       });
     }
 
@@ -108,6 +112,8 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
         color: ADDITIONAL_CARD_STATUS_COLORS[data.status],
         status: data.status,
         isEnabled: isAdditionalEnabled(data.status),
+        variant: data.variant,
+        isVirtual: false,
       });
     }
 

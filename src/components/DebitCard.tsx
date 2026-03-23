@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { DebitCardData } from '../types/cards.types';
+import { CardVariant, CARD_VARIANT_LABELS } from '../constants/cardTypes';
 
 interface DebitCardProps {
   data: DebitCardData;
@@ -14,7 +15,14 @@ export const DebitCard: React.FC<DebitCardProps> = ({ data }) => {
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardType}>Tarjeta de Débito</Text>
+        <View style={styles.headerLeft}>
+          <Text style={styles.cardType}>Tarjeta de Débito</Text>
+          {data.variant === CardVariant.VIRTUAL && (
+            <View style={styles.variantBadge}>
+              <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.cardNumber}>{data.cardNumber}</Text>
       </View>
 
@@ -62,12 +70,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   cardType: {
     fontSize: 12,
     fontWeight: '600',
     color: '#34A853',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
+  },
+  variantBadge: {
+    backgroundColor: '#E8E8E8',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  variantText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#666666',
+    textTransform: 'uppercase',
   },
   cardNumber: {
     fontSize: 14,

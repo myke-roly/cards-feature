@@ -1,4 +1,4 @@
-import { CardType } from '../constants/cardTypes';
+import { CardType, CardVariant } from '../constants/cardTypes';
 
 export enum CreditCardStatus {
   ENABLED = 'enabled',
@@ -20,6 +20,7 @@ export enum AdditionalCardStatus {
 
 export interface CreditCardData {
   type: CardType.CREDIT;
+  variant: CardVariant;
   status: CreditCardStatus;
   cardNumber: string;
   holderName: string;
@@ -34,6 +35,7 @@ export interface CreditCardData {
 
 export interface DebitCardData {
   type: CardType.DEBIT;
+  variant: CardVariant;
   status: DebitCardStatus;
   cardNumber: string;
   holderName: string;
@@ -46,6 +48,7 @@ export interface DebitCardData {
 
 export interface AdditionalCardData {
   type: CardType.ADDITIONAL;
+  variant: CardVariant.PHYSICAL;
   status: AdditionalCardStatus;
   cardNumber: string;
   holderName: string;
@@ -75,6 +78,8 @@ export interface CardSummary {
   color: string;
   status: AnyCardStatus;
   isEnabled: boolean;
+  variant: CardVariant;
+  isVirtual: boolean;
 }
 
 export interface UseCardSwitchReturn extends CardSwitchState {

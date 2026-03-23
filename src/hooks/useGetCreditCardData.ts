@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { CreditCardData } from '../types/cards.types';
-import { CardType, CreditCardStatus } from '../constants/cardTypes';
+import { CardType, CardVariant, CreditCardStatus } from '../constants/cardTypes';
 
 const FAKE_ENABLED_DATA: CreditCardData = {
   type: CardType.CREDIT,
+  variant: CardVariant.VIRTUAL,
   status: CreditCardStatus.ENABLED,
   cardNumber: '**** **** **** 4532',
   holderName: 'JUAN CARLOS PEREZ',
@@ -18,6 +19,7 @@ const FAKE_ENABLED_DATA: CreditCardData = {
 
 const FAKE_ACCEPTED_DATA: CreditCardData = {
   type: CardType.CREDIT,
+  variant: CardVariant.PHYSICAL,
   status: CreditCardStatus.ACCEPTED,
   cardNumber: '**** **** **** 8821',
   holderName: 'JUAN CARLOS PEREZ',
@@ -32,6 +34,7 @@ const FAKE_ACCEPTED_DATA: CreditCardData = {
 
 const FAKE_CANCELLED_DATA: CreditCardData = {
   type: CardType.CREDIT,
+  variant: CardVariant.PHYSICAL,
   status: CreditCardStatus.CANCELLED,
   cardNumber: '**** **** **** 3367',
   holderName: 'JUAN CARLOS PEREZ',
@@ -45,7 +48,7 @@ const FAKE_CANCELLED_DATA: CreditCardData = {
 };
 
 // Cambiar este valor para testing: CreditCardStatus.ENABLED | ACCEPTED | CANCELLED
-const CURRENT_STATUS = CreditCardStatus.ACCEPTED;
+const CURRENT_STATUS = CreditCardStatus.ENABLED;
 
 const getDataByStatus = (status: CreditCardStatus): CreditCardData => {
   switch (status) {

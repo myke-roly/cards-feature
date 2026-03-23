@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { DebitCardData } from '../types/cards.types';
-import { CardType, DebitCardStatus } from '../constants/cardTypes';
+import { CardType, CardVariant, DebitCardStatus } from '../constants/cardTypes';
 
 const FAKE_DEBIT_DATA: DebitCardData = {
   type: CardType.DEBIT,
+  variant: CardVariant.PHYSICAL,
   status: DebitCardStatus.ACTIVE,
   cardNumber: '**** **** **** 7891',
   holderName: 'JUAN CARLOS PEREZ',

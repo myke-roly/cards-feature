@@ -28,9 +28,18 @@ export const CardSwitch: React.FC<CardSwitchProps> = ({
             onPress={() => onTypeChange(card.type)}
             activeOpacity={0.7}
           >
-            <Text style={[styles.cardLabel, isActive && styles.cardLabelActive]}>
-              {card.label}
-            </Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.cardLabel, isActive && styles.cardLabelActive]}>
+                {card.label}
+              </Text>
+              {card.isVirtual && (
+                <View style={[styles.virtualBadge, isActive && styles.virtualBadgeActive]}>
+                  <Text style={[styles.virtualText, isActive && styles.virtualTextActive]}>
+                    Virtual
+                  </Text>
+                </View>
+              )}
+            </View>
             {card.isEnabled ? (
               <Text style={[styles.cardDigits, isActive && styles.cardDigitsActive]}>
                 **** {card.lastFourDigits}
@@ -72,13 +81,36 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 4,
   },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 2,
+  },
   cardLabel: {
     fontSize: 12,
     fontWeight: '600',
     color: '#888888',
-    marginBottom: 2,
   },
   cardLabelActive: {
+    color: '#FFFFFF',
+  },
+  virtualBadge: {
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 3,
+  },
+  virtualBadgeActive: {
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  virtualText: {
+    fontSize: 8,
+    fontWeight: '600',
+    color: '#666666',
+    textTransform: 'uppercase',
+  },
+  virtualTextActive: {
     color: '#FFFFFF',
   },
   cardDigits: {

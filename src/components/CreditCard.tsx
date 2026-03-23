@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { CreditCardData, CreditCardStatus } from '../types/cards.types';
-import { CREDIT_CARD_STATUS_LABELS } from '../constants/cardTypes';
+import { CardVariant, CREDIT_CARD_STATUS_LABELS, CARD_VARIANT_LABELS } from '../constants/cardTypes';
 
 interface CreditCardProps {
   data: CreditCardData;
@@ -17,10 +17,17 @@ const CreditCardEnabled: React.FC<{ data: CreditCardData }> = ({ data }) => {
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <View>
+        <View style={styles.headerLeft}>
           <Text style={styles.cardType}>Tarjeta de Crédito</Text>
-          <View style={[styles.statusBadge, { backgroundColor: '#34A853' }]}>
-            <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+          <View style={styles.badgeRow}>
+            <View style={[styles.statusBadge, { backgroundColor: '#34A853' }]}>
+              <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+            </View>
+            {data.variant === CardVariant.VIRTUAL && (
+              <View style={styles.variantBadge}>
+                <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
+              </View>
+            )}
           </View>
         </View>
         <Text style={styles.cardNumber}>{data.cardNumber}</Text>
@@ -66,10 +73,17 @@ const CreditCardAccepted: React.FC<{ data: CreditCardData }> = ({ data }) => {
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <View>
+        <View style={styles.headerLeft}>
           <Text style={styles.cardType}>Tarjeta de Crédito</Text>
-          <View style={[styles.statusBadge, { backgroundColor: '#F9AB00' }]}>
-            <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+          <View style={styles.badgeRow}>
+            <View style={[styles.statusBadge, { backgroundColor: '#F9AB00' }]}>
+              <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+            </View>
+            {data.variant === CardVariant.VIRTUAL && (
+              <View style={styles.variantBadge}>
+                <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
+              </View>
+            )}
           </View>
         </View>
       </View>
@@ -95,10 +109,17 @@ const CreditCardCancelled: React.FC<{ data: CreditCardData }> = ({ data }) => {
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <View>
+        <View style={styles.headerLeft}>
           <Text style={styles.cardType}>Tarjeta de Crédito</Text>
-          <View style={[styles.statusBadge, { backgroundColor: '#EA4335' }]}>
-            <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+          <View style={styles.badgeRow}>
+            <View style={[styles.statusBadge, { backgroundColor: '#EA4335' }]}>
+              <Text style={styles.statusText}>{CREDIT_CARD_STATUS_LABELS[data.status]}</Text>
+            </View>
+            {data.variant === CardVariant.VIRTUAL && (
+              <View style={styles.variantBadge}>
+                <Text style={styles.variantText}>{CARD_VARIANT_LABELS[data.variant]}</Text>
+              </View>
+            )}
           </View>
         </View>
         <Text style={styles.cardNumber}>{data.cardNumber}</Text>
@@ -158,6 +179,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 8,
   },
+  headerLeft: {
+    flex: 1,
+  },
   cardType: {
     fontSize: 12,
     fontWeight: '600',
@@ -166,16 +190,31 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginBottom: 4,
   },
+  badgeRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 4,
-    alignSelf: 'flex-start',
   },
   statusText: {
     fontSize: 10,
     fontWeight: '600',
     color: '#FFFFFF',
+    textTransform: 'uppercase',
+  },
+  variantBadge: {
+    backgroundColor: '#E8E8E8',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  variantText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#666666',
     textTransform: 'uppercase',
   },
   cardNumber: {
