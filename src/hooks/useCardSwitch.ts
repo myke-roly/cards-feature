@@ -11,6 +11,12 @@ import {
   ADDITIONAL_CARD_STATUS_COLORS,
 } from '../constants/cardTypes';
 import {
+  CreditCardStatus as BackendCreditCardStatus,
+  CreditCardProductType,
+  PRODUCT_TYPE_COLORS,
+  PRODUCT_TYPE_STATUS_COLORS,
+} from '../constants';
+import {
   CardSummary,
   CreditCardState,
   DebitCardData,
@@ -51,6 +57,10 @@ const isCreditEnabled = (creditState: CreditCardState): boolean => {
 
 const isDebitEnabled = (status: DebitCardStatus): boolean =>
   status === DebitCardStatus.ACTIVE;
+
+const getCreditProductType = (creditState: CreditCardState, productType?: CreditCardProductType): CreditCardProductType => {
+  return productType || CreditCardProductType.CLASSIC;
+};
 
 type SwitchableData = CreditCardState | DebitCardData | AdditionalCardCollection | null;
 
@@ -99,15 +109,18 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
       const hasCard = creditState.virtualCard || creditState.physicalCard;
       if (hasCard) {
         const status = getCreditCardStatus(creditState);
+        const productType = getCreditProductType(creditState, creditResult.productType);
         summaries.push({
           type: CardType.CREDIT,
           lastFourDigits: getLastFourDigits(getCreditCardNumber(creditState)),
           label: CARD_TYPE_LABELS[CardType.CREDIT],
-          color: CREDIT_CARD_STATUS_COLORS[status],
+          color: creditResult.statusColor,
           status: status,
           isEnabled: isCreditEnabled(creditState),
           variant: getCreditCardVariant(creditState),
           isVirtual: !creditState.physicalCard && !!creditState.virtualCard,
+          productType,
+          gradientColors: creditResult.gradientColors,
         });
       }
     }
@@ -159,6 +172,34 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
     return summaries;
   }, [creditResult.data, debitResult.data, additionalResult.data]);
 
+  const activeGradientColors = useMemo((): [string, string] => {
+    const activeSummary = cardSummaries.find(s => s.type === activeType);
+    if (activeSummary?.gradientColors) {
+      return activeSummary.gradientColors;
+    }
+    // Use hook's gradient colors for credit
+    if (activeType === CardType.CREDIT) {
+      return creditResult.gradientColors;
+    }
+    // Default colors by card type
+    switch (activeType) {
+      case CardType.DEBIT:
+        return ['#34A853', '#5CB85C'];
+      case CardType.ADDITIONAL:
+        return ['#EA4335', '#F06292'];
+      default:
+        return ['#1A73E8', '#4A90D9'];
+    }
+  }, [cardSummaries, activeType, creditResult.gradientColors]);
+
+  const activeStatusColor = useMemo((): string => {
+    const activeSummary = cardSummaries.find(s => s.type === activeType);
+    if (activeSummary?.color) {
+      return activeSummary.color;
+    }
+    return activeGradientColors[0];
+  }, [cardSummaries, activeType, activeGradientColors]);
+
   return {
     activeType,
     setActiveType,
@@ -166,5 +207,7 @@ export const useCardSwitch = (): UseCardSwitchReturn => {
     loading,
     error,
     cardSummaries,
+    activeGradientColors,
+    activeStatusColor,
   };
 };

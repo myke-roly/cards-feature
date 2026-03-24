@@ -1,83 +1,67 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { CreditCardData, CreditCardState } from '../../types/cards.types';
 import { CardType, CardVariant, CreditCardStatus } from '../../constants/cardTypes';
+import { BackendCreditCardStatus, CreditCardProductType, PRODUCT_TYPE_COLORS, PRODUCT_TYPE_STATUS_COLORS } from '../../constants';
+import { CREDIT_CARD_MOCKS } from '../../mocks/creditCard.mocks';
+import { CreditCardAccountResponse, CreditCard } from '../../types/credit/creditCardBackend.types';
 
-const VIRTUAL_ENABLED: CreditCardData = {
-  id: 'credit-virtual-001',
-  type: CardType.CREDIT,
-  variant: CardVariant.VIRTUAL,
-  status: CreditCardStatus.ENABLED,
-  cardNumber: '**** **** **** 4532',
-  holderName: 'JUAN CARLOS PEREZ',
-  expirationDate: '12/28',
-  creditLimit: 50000,
-  usedBalance: 18500,
-  availableBalance: 31500,
-  cutoffDate: '15/01/2026',
-  minimumPayment: 925,
-  totalPayment: 18500,
+// Map backend status to frontend status
+const mapStatus = (backendStatus: BackendCreditCardStatus): CreditCardStatus => {
+  switch (backendStatus) {
+    case BackendCreditCardStatus.ACTIVE:
+      return CreditCardStatus.ENABLED;
+    case BackendCreditCardStatus.PENDING:
+      return CreditCardStatus.ACCEPTED;
+    case BackendCreditCardStatus.BLOCKED:
+    case BackendCreditCardStatus.CANCELLED:
+    case BackendCreditCardStatus.EXPIRED:
+      return CreditCardStatus.CANCELLED;
+    default:
+      return CreditCardStatus.CANCELLED;
+  }
 };
 
-const PHYSICAL_ENABLED: CreditCardData = {
-  id: 'credit-physical-001',
-  type: CardType.CREDIT,
-  variant: CardVariant.PHYSICAL,
-  status: CreditCardStatus.ENABLED,
-  cardNumber: '**** **** **** 7788',
-  holderName: 'JUAN CARLOS PEREZ',
-  expirationDate: '06/29',
-  creditLimit: 50000,
-  usedBalance: 12000,
-  availableBalance: 38000,
-  cutoffDate: '15/01/2026',
-  minimumPayment: 600,
-  totalPayment: 12000,
+// Map backend card to frontend CreditCardData
+const mapToCreditCardData = (card: CreditCard, mock: CreditCardAccountResponse): CreditCardData => {
+  return {
+    id: card.id,
+    type: CardType.CREDIT,
+    variant: card.isVirtual ? CardVariant.VIRTUAL : CardVariant.PHYSICAL,
+    status: mapStatus(card.status),
+    cardNumber: card.cardNumber,
+    holderName: card.displayName,
+    expirationDate: card.expirationDate,
+    creditLimit: parseFloat(mock.creditLimit) || 50000,
+    usedBalance: 0,
+    availableBalance: parseFloat(mock.creditLimit) || 50000,
+    cutoffDate: mock.currentStatement?.closingDate || '',
+    minimumPayment: 0,
+    totalPayment: 0,
+  };
 };
 
-const PHYSICAL_PENDING: CreditCardData = {
-  id: 'credit-physical-002',
-  type: CardType.CREDIT,
-  variant: CardVariant.PHYSICAL,
-  status: CreditCardStatus.ACCEPTED,
-  cardNumber: '**** **** **** 9900',
-  holderName: 'JUAN CARLOS PEREZ',
-  expirationDate: '',
-  creditLimit: 50000,
-  usedBalance: 0,
-  availableBalance: 50000,
-  cutoffDate: '',
-  minimumPayment: 0,
-  totalPayment: 0,
+// Build CreditCardState from mock response
+const buildCreditCardState = (mock: CreditCardAccountResponse): CreditCardState => {
+  const virtualCard = mock.cards.find((c: CreditCard) => c.isVirtual);
+  const physicalCard = mock.cards.find((c: CreditCard) => !c.isVirtual);
+
+  return {
+    virtualCard: virtualCard ? mapToCreditCardData(virtualCard, mock) : null,
+    physicalCard: physicalCard ? mapToCreditCardData(physicalCard, mock) : null,
+  };
 };
 
 // Escenarios para testing
-// Cambiar CURRENT_SCENARIO para probar diferentes casos
-const SCENARIOS = {
-  VIRTUAL_ONLY: {
-    virtualCard: VIRTUAL_ENABLED,
-    physicalCard: null,
-  },
-  PHYSICAL_ONLY: {
-    virtualCard: null,
-    physicalCard: PHYSICAL_ENABLED,
-  },
-  BOTH: {
-    virtualCard: VIRTUAL_ENABLED,
-    physicalCard: PHYSICAL_ENABLED,
-  },
-  VIRTUAL_ENABLED_PHYSICAL_PENDING: {
-    virtualCard: VIRTUAL_ENABLED,
-    physicalCard: PHYSICAL_PENDING,
-  },
-};
+type ScenarioKey = keyof typeof CREDIT_CARD_MOCKS;
 
-type ScenarioKey = keyof typeof SCENARIOS;
-
-// Cambiar este valor para testing: 'VIRTUAL_ONLY' | 'PHYSICAL_ONLY' | 'BOTH' | 'VIRTUAL_ENABLED_PHYSICAL_PENDING'
-const CURRENT_SCENARIO: ScenarioKey = 'VIRTUAL_ONLY';
+// Cambiar este valor para testing
+const CURRENT_SCENARIO: ScenarioKey = 'VIRTUAL_ACTIVE_PHYSICAL_PENDING';
 
 interface UseGetCreditCardDataReturn {
   data: CreditCardState;
+  productType: CreditCardProductType;
+  gradientColors: [string, string];
+  statusColor: string;
   loading: boolean;
   error: string | null;
   refetch: () => void;
@@ -91,12 +75,26 @@ export const useGetCreditCardData = (): UseGetCreditCardDataReturn => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const mock = CREDIT_CARD_MOCKS[CURRENT_SCENARIO];
+
+  const productType = useMemo(() => {
+    return mock.productType as CreditCardProductType || CreditCardProductType.CLASSIC;
+  }, [mock]);
+
+  const gradientColors = useMemo((): [string, string] => {
+    return PRODUCT_TYPE_COLORS[productType] || PRODUCT_TYPE_COLORS[CreditCardProductType.CLASSIC];
+  }, [productType]);
+
+  const statusColor = useMemo(() => {
+    return PRODUCT_TYPE_STATUS_COLORS[productType] || PRODUCT_TYPE_STATUS_COLORS[CreditCardProductType.CLASSIC];
+  }, [productType]);
+
   const fetchData = () => {
     setLoading(true);
     setError(null);
 
     setTimeout(() => {
-      setData(SCENARIOS[CURRENT_SCENARIO]);
+      setData(buildCreditCardState(mock));
       setLoading(false);
     }, 800);
   };
@@ -105,5 +103,5 @@ export const useGetCreditCardData = (): UseGetCreditCardDataReturn => {
     fetchData();
   }, []);
 
-  return { data, loading, error, refetch: fetchData };
+  return { data, productType, gradientColors, statusColor, loading, error, refetch: fetchData };
 };

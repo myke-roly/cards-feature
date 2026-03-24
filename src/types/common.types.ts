@@ -2,6 +2,7 @@ import { CardType, CardVariant } from '../constants/cardTypes';
 import { CreditCardStatus } from '../constants/creditCardTypes';
 import { DebitCardStatus } from '../constants/debitCardTypes';
 import { AdditionalCardStatus } from '../constants/additionalCardTypes';
+import { CreditCardProductType } from '../constants/creditCardBackend.types';
 import { CreditCardData, CreditCardState } from './credit/creditCardData.types';
 import { DebitCardData } from './debit/debitCardData.types';
 import { AdditionalCardData, AdditionalCardCollection } from './additional/additionalCardData.types';
@@ -43,9 +44,13 @@ export interface CardSummary {
   variant: CardVariant;
   isVirtual: boolean;
   additionalCount?: number;
+  productType?: CreditCardProductType;
+  gradientColors?: [string, string];
 }
 
 export interface UseCardSwitchReturn extends CardSwitchState {
   setActiveType: (type: CardType) => void;
   cardSummaries: CardSummary[];
+  activeGradientColors: [string, string];
+  activeStatusColor: string;
 }

@@ -6,34 +6,23 @@ import { CardDisplay, CardSelectorModal } from '../components';
 import { useCardSwitch } from '../hooks/useCardSwitch';
 import { CardType } from '../constants/cardTypes';
 
-const CARD_TYPE_GRADIENTS: Record<CardType, [string, string]> = {
-  [CardType.CREDIT]: ['#1A73E8', '#4A90D9'],
-  [CardType.DEBIT]: ['#34A853', '#5CB85C'],
-  [CardType.ADDITIONAL]: ['#EA4335', '#F06292'],
-};
-
-const CARD_TYPE_STATUS_COLORS: Record<CardType, string> = {
-  [CardType.CREDIT]: '#1A73E8',
-  [CardType.DEBIT]: '#34A853',
-  [CardType.ADDITIONAL]: '#EA4335',
-};
-
 const HEADER_HEIGHT = 180;
 
 export const CardsScreen: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { activeType, setActiveType, cardData, loading, error, cardSummaries } = useCardSwitch();
+  const {
+    activeType,
+    setActiveType,
+    cardData,
+    loading,
+    error,
+    cardSummaries,
+    activeGradientColors,
+    activeStatusColor,
+  } = useCardSwitch();
   const activeSummary = cardSummaries.find(s => s.type === activeType);
   const scrollY = useRef(new Animated.Value(0)).current;
-
-  const gradientColors = useMemo(() => {
-    return CARD_TYPE_GRADIENTS[activeType] || CARD_TYPE_GRADIENTS[CardType.CREDIT];
-  }, [activeType]);
-
-  const cardColor = useMemo(() => {
-    return CARD_TYPE_STATUS_COLORS[activeType] || CARD_TYPE_STATUS_COLORS[CardType.CREDIT];
-  }, [activeType]);
 
   // Interpolate header opacity (fades out as you scroll)
   const headerOpacity = scrollY.interpolate({
@@ -76,7 +65,7 @@ export const CardsScreen: React.FC = () => {
     <View style={styles.container}>
       <StatusBar
         barStyle={isScrolled ? 'dark-content' : 'light-content'}
-        backgroundColor={isScrolled ? '#FFFFFF' : cardColor}
+        backgroundColor={isScrolled ? '#FFFFFF' : activeStatusColor}
         translucent={false}
       />
 
@@ -91,7 +80,7 @@ export const CardsScreen: React.FC = () => {
           },
         ]}
       >
-        <LinearGradient colors={gradientColors} style={styles.headerGradient}>
+        <LinearGradient colors={activeGradientColors} style={styles.headerGradient}>
           <SafeAreaView>
             <View style={styles.topNav}>
               <TouchableOpacity hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
